@@ -1,0 +1,47 @@
+buildscript {
+    repositories {
+        mavenCentral()
+        maven {
+            url "https://plugins.gradle.org/m2/"
+        }
+        eventuateMavenRepoUrl.split(',').each { repoUrl -> maven { url repoUrl } }
+    }
+    dependencies {
+        classpath "io.eventuate.plugins.gradle:eventuate-plugins-gradle-publish:$eventuatePluginsGradleVersion"
+    }
+}
+
+plugins {
+    id 'groovy'
+    id 'java-gradle-plugin'
+}
+
+apply plugin: "io.eventuate.plugins.gradle.publish.EventuatePublish"
+
+group = 'io.eventuate.plugins.gradle.testing'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation gradleApi()
+    implementation localGroovy()
+}
+
+gradlePlugin {
+    plugins {
+        integrationTestsPlugin {
+            id = 'io.eventuate.plugins.gradle.testing.integration-tests'
+            implementationClass = 'io.eventuate.plugins.gradle.testing.IntegrationTestsPlugin'
+        }
+        componentTestsPlugin {
+            id = 'io.eventuate.plugins.gradle.testing.component-tests'
+            implementationClass = 'io.eventuate.plugins.gradle.testing.ComponentTestsPlugin'
+        }
+        endToEndTestsPlugin {
+            id = 'io.eventuate.plugins.gradle.testing.end-to-end-tests'
+            implementationClass = 'io.eventuate.plugins.gradle.testing.EndToEndTestsPlugin'
+        }
+    }
+}
