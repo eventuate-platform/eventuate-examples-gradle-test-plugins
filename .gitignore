@@ -1,0 +1,11 @@
+.gradle
+build/
+bin/
+*.idea/
+*.iml
+*.log
+out
+.DS_Store
+.vscode
+.claude/issues
+.claude/sessions
