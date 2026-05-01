@@ -30,6 +30,7 @@ class ComponentTestsPlugin implements Plugin<Project> {
 
         project.configurations {
             componentTestImplementation.extendsFrom testImplementation
+            componentTestRuntimeOnly.extendsFrom runtimeOnly
             componentTestRuntime.extendsFrom testRuntime
         }
 

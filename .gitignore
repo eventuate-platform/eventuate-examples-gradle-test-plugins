@@ -1,3 +1,4 @@
+**/.hitl
 .gradle
 build/
 bin/
@@ -7,5 +8,3 @@ bin/
 out
 .DS_Store
 .vscode
-.claude/issues
-.claude/sessions

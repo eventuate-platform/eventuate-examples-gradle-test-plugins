@@ -22,6 +22,7 @@ class EndToEndTestsPlugin implements Plugin<Project> {
 
         project.configurations {
             endToEndTestImplementation.extendsFrom testImplementation
+            endToEndTestRuntimeOnly.extendsFrom runtimeOnly
             endToEndTestRuntime.extendsFrom testRuntime
         }
 

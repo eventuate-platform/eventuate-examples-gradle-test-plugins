@@ -22,6 +22,7 @@ class IntegrationTestsPlugin implements Plugin<Project> {
 
         project.configurations {
             integrationTestImplementation.extendsFrom testImplementation
+            integrationTestRuntimeOnly.extendsFrom runtimeOnly
             integrationTestRuntime.extendsFrom testRuntime
         }
 
