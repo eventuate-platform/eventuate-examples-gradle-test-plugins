@@ -48,30 +48,21 @@ class ComponentTestsPlugin implements Plugin<Project> {
             useJUnitPlatform()
         }
 
-        // Configure componentTest to run after dependencies' componentTest, integrationTest, and test tasks
+        // Configure componentTest to run after all integrationTest and test tasks across all projects
         project.afterEvaluate {
-            def componentTestTask = project.tasks.findByName("componentTest")
-
-            if (project.tasks.findByName("integrationTest"))
-                componentTestTask.shouldRunAfter("integrationTest")
-
-            if (componentTestTask) {
-                project.configurations.implementation.getAllDependencies().each { dep ->
-                    if (dep.hasProperty('dependencyProject')) {
-                        def depProject = dep.dependencyProject
-                        def depComponentTest = depProject.tasks.findByName("componentTest")
-                        if (depComponentTest) {
-                            componentTestTask.shouldRunAfter(depComponentTest)
-                        }
-                        def depIntegrationTest = depProject.tasks.findByName("integrationTest")
-                        if (depIntegrationTest) {
-                            componentTestTask.shouldRunAfter(depIntegrationTest)
-                        }
-                        def depTest = depProject.tasks.findByName("test")
-                        if (depTest) {
-                            componentTestTask.shouldRunAfter(depTest)
-                        }
-                    }
+            def componentTestTask = project.tasks.componentTest
+            project.rootProject.allprojects.each { sub ->
+                def subTest = sub.tasks.findByName("test")
+                if (subTest) {
+                    componentTestTask.shouldRunAfter(subTest)
+                }
+                def subIntegrationTest = sub.tasks.findByName("integrationTest")
+                if (subIntegrationTest) {
+                    componentTestTask.shouldRunAfter(subIntegrationTest)
+                }
+                def subComponentTest = sub.tasks.findByName("componentTest")
+                if (subComponentTest && subComponentTest != componentTestTask) {
+                    componentTestTask.shouldRunAfter(subComponentTest)
                 }
             }
         }

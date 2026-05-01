@@ -38,21 +38,14 @@ class IntegrationTestsPlugin implements Plugin<Project> {
         }
         project.tasks.findByName("check").dependsOn(project.tasks.integrationTest)
 
-        // Configure integrationTest to run after dependencies' integrationTest and test tasks
+        // Configure integrationTest to run after all test tasks across all projects
         project.afterEvaluate {
-            def integrationTestTask = project.tasks.findByName("integrationTest")
-            if (integrationTestTask) {
-                project.configurations.implementation.getAllDependencies().each { dep ->
-                    if (dep.hasProperty('dependencyProject')) {
-                        def depProject = dep.dependencyProject
-                        def depIntegrationTest = depProject.tasks.findByName("integrationTest")
-                        if (depIntegrationTest) {
-                            integrationTestTask.shouldRunAfter(depIntegrationTest)
-                        }
-                        def depTest = depProject.tasks.findByName("test")
-                        if (depTest) {
-                            integrationTestTask.shouldRunAfter(depTest)
-                        }
+            def integrationTestTask = project.tasks.integrationTest
+            project.rootProject.allprojects.each { sub ->
+                if (sub != project) {
+                    def subTest = sub.tasks.findByName("test")
+                    if (subTest) {
+                        integrationTestTask.shouldRunAfter(subTest)
                     }
                 }
             }

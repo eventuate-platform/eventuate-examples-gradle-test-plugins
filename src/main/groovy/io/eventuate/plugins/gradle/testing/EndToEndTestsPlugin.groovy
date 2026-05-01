@@ -34,10 +34,6 @@ class EndToEndTestsPlugin implements Plugin<Project> {
             testClassesDirs = project.sourceSets.endToEndTest.output.classesDirs
             classpath = project.sourceSets.endToEndTest.runtimeClasspath
             systemProperty "eventuate.servicecontainer.serviceimage.version", project.version
-            if (project.tasks.findByName("integrationTest"))
-                shouldRunAfter("integrationTest")
-            if (project.tasks.findByName("componentTest"))
-                shouldRunAfter("componentTest")
             useJUnitPlatform()
         }
 
@@ -47,17 +43,25 @@ class EndToEndTestsPlugin implements Plugin<Project> {
             reports.html.destination = project.file("${project.reporting.baseDir}/${name}")
         }
 
+        // Configure endToEndTest to run after all componentTest, integrationTest, and test tasks across all projects
         project.afterEvaluate {
-            def endToEndTestTask = project.tasks.findByName("endToEndTest")
-            if (endToEndTestTask) {
-                project.configurations.implementation.getAllDependencies().each { dep ->
-                    if (dep.hasProperty('dependencyProject')) {
-                        def depProject = dep.dependencyProject
-                        def depEndToEndTest = depProject.tasks.findByName("endToEndTest")
-                        if (depEndToEndTest) {
-                            endToEndTestTask.shouldRunAfter(depEndToEndTest)
-                        }
-                    }
+            def endToEndTestTask = project.tasks.endToEndTest
+            project.rootProject.allprojects.each { sub ->
+                def subTest = sub.tasks.findByName("test")
+                if (subTest) {
+                    endToEndTestTask.shouldRunAfter(subTest)
+                }
+                def subIntegrationTest = sub.tasks.findByName("integrationTest")
+                if (subIntegrationTest) {
+                    endToEndTestTask.shouldRunAfter(subIntegrationTest)
+                }
+                def subComponentTest = sub.tasks.findByName("componentTest")
+                if (subComponentTest) {
+                    endToEndTestTask.shouldRunAfter(subComponentTest)
+                }
+                def subEndToEndTest = sub.tasks.findByName("endToEndTest")
+                if (subEndToEndTest && subEndToEndTest != endToEndTestTask) {
+                    endToEndTestTask.shouldRunAfter(subEndToEndTest)
                 }
             }
         }
