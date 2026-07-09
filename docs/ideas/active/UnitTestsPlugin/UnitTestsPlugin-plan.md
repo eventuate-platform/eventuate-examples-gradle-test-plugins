@@ -84,16 +84,16 @@ Deliver Scenario 6.1 and Acceptance Criteria A5, A9, and A10 together as one use
 
 Cover the second configuration (`unitTestRuntimeOnly`) and validate its runtime-only routing per section 4.2 of the spec. This proves the plugin's separation of implementation vs runtime deps behaves like Gradle's `testImplementation`/`testRuntimeOnly` split for the isolated bucket.
 
-- [ ] **Task 2.1: `unitTestRuntimeOnly` marker appears on `test.runtimeClasspath`, not on `test.compileClasspath`, and not on any other-source-set classpath**
+- [x] **Task 2.1: `unitTestRuntimeOnly` marker appears on `test.runtimeClasspath`, not on `test.compileClasspath`, and not on any other-source-set classpath**
   - TaskType: OUTCOME
   - Entrypoint: `./test-plugins.sh`
   - Observable: A new assertion block prints `OK: commons-lang3 on test.runtimeClasspath`, `OK: commons-lang3 absent from test.compileClasspath`, and six `OK: commons-lang3 absent from <sourceSet>.<classpathKind>` lines (for `integrationTest`/`componentTest`/`endToEndTest` × `compile`/`runtime`). Script exits 0.
   - Evidence: Run `./test-plugins.sh`; grep stdout for all eight `OK: commons-lang3 ...` lines and assert exit 0. Regression check: if you temporarily replace `unitTestRuntimeOnly` with `unitTestImplementation` for the marker in `test-project/build.gradle`, the `absent from test.compileClasspath` assertion MUST fail (because implementation deps DO reach compileClasspath). Revert before committing.
   - Steps:
-    - [ ] Add a second, distinct marker dep to `test-project/build.gradle`: `unitTestRuntimeOnly 'org.apache.commons:commons-lang3:3.14.0'`. Use a different artifact than guava so grep patterns don't collide.
-    - [ ] In `test-plugins.sh`, append a section titled `Verifying UnitTestsPlugin runtimeOnly routing...` that: (1) asserts `commons-lang3-` IS present on `test.runtimeClasspath`; (2) asserts `commons-lang3-` is ABSENT from `test.compileClasspath`; (3) asserts `commons-lang3-` is ABSENT from each of the six `{integrationTest,componentTest,endToEndTest}.{compile,runtime}Classpath` classpaths. On any violation, print `FAIL: ...` and `exit 1`.
-    - [ ] Run `./test-plugins.sh` and confirm exit 0 with all eight new `OK: commons-lang3 ...` lines present, and all previous `OK: guava ...` and `Task order verification PASSED` lines still present.
-    - [ ] Perform the regression check: temporarily change the marker line in `test-project/build.gradle` from `unitTestRuntimeOnly` to `unitTestImplementation`, run `./test-plugins.sh`, confirm it fails with `FAIL: commons-lang3 leaked into test.compileClasspath` (or the equivalent), then revert the change and re-run to confirm exit 0. Do NOT commit the temporary edit.
+    - [x] Add a second, distinct marker dep to `test-project/build.gradle`: `unitTestRuntimeOnly 'org.apache.commons:commons-lang3:3.14.0'`. Use a different artifact than guava so grep patterns don't collide.
+    - [x] In `test-plugins.sh`, append a section titled `Verifying UnitTestsPlugin runtimeOnly routing...` that: (1) asserts `commons-lang3-` IS present on `test.runtimeClasspath`; (2) asserts `commons-lang3-` is ABSENT from `test.compileClasspath`; (3) asserts `commons-lang3-` is ABSENT from each of the six `{integrationTest,componentTest,endToEndTest}.{compile,runtime}Classpath` classpaths. On any violation, print `FAIL: ...` and `exit 1`.
+    - [x] Run `./test-plugins.sh` and confirm exit 0 with all eight new `OK: commons-lang3 ...` lines present, and all previous `OK: guava ...` and `Task order verification PASSED` lines still present.
+    - [x] Perform the regression check: temporarily change the marker line in `test-project/build.gradle` from `unitTestRuntimeOnly` to `unitTestImplementation`, run `./test-plugins.sh`, confirm it fails with `FAIL: commons-lang3 leaked into test.compileClasspath` (or the equivalent), then revert the change and re-run to confirm exit 0. Do NOT commit the temporary edit.
 
 ---
 
@@ -129,3 +129,6 @@ Baseline is not a user goal — it produces no code change and no deliverable. M
 
 ### 2026-07-09 19:00 - mark-task-complete
 Added test-scripts/test-unit-tests-plugin-audit.sh; audit passes; regression check verified; appended to test-plugins.sh
+
+### 2026-07-09 19:03 - mark-task-complete
+Added unitTestRuntimeOnly commons-lang3:3.14.0 marker; test-plugins.sh now asserts routing to test.runtimeClasspath only; regression check verified.

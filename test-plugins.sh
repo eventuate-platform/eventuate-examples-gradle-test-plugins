@@ -76,11 +76,13 @@ echo "Verifying UnitTestsPlugin classpath wiring..."
 assert_present() {
     sourceSet="$1"
     classpathKind="$2"
+    depLabel="${3:-guava}"
+    depPattern="${4:-^guava-}"
     classpath_output=$(../gradlew -q showClasspath -PsourceSet="$sourceSet" -PclasspathKind="$classpathKind")
-    if echo "$classpath_output" | grep -q "^guava-"; then
-        echo "OK: guava on ${sourceSet}.${classpathKind}Classpath"
+    if echo "$classpath_output" | grep -q "$depPattern"; then
+        echo "OK: ${depLabel} on ${sourceSet}.${classpathKind}Classpath"
     else
-        echo "FAIL: guava missing from ${sourceSet}.${classpathKind}Classpath"
+        echo "FAIL: ${depLabel} missing from ${sourceSet}.${classpathKind}Classpath"
         exit 1
     fi
 }
@@ -88,12 +90,14 @@ assert_present() {
 assert_absent() {
     sourceSet="$1"
     classpathKind="$2"
+    depLabel="${3:-guava}"
+    depPattern="${4:-^guava-}"
     classpath_output=$(../gradlew -q showClasspath -PsourceSet="$sourceSet" -PclasspathKind="$classpathKind")
-    if echo "$classpath_output" | grep -q "^guava-"; then
-        echo "FAIL: guava leaked into ${sourceSet}.${classpathKind}Classpath"
+    if echo "$classpath_output" | grep -q "$depPattern"; then
+        echo "FAIL: ${depLabel} leaked into ${sourceSet}.${classpathKind}Classpath"
         exit 1
     else
-        echo "OK: guava absent from ${sourceSet}.${classpathKind}Classpath"
+        echo "OK: ${depLabel} absent from ${sourceSet}.${classpathKind}Classpath"
     fi
 }
 
@@ -103,6 +107,18 @@ assert_present test runtime
 for sourceSet in integrationTest componentTest endToEndTest; do
     for classpathKind in compile runtime; do
         assert_absent "$sourceSet" "$classpathKind"
+    done
+done
+
+echo ""
+echo "Verifying UnitTestsPlugin runtimeOnly routing..."
+
+assert_present test runtime commons-lang3 "^commons-lang3-"
+assert_absent test compile commons-lang3 "^commons-lang3-"
+
+for sourceSet in integrationTest componentTest endToEndTest; do
+    for classpathKind in compile runtime; do
+        assert_absent "$sourceSet" "$classpathKind" commons-lang3 "^commons-lang3-"
     done
 done
 
