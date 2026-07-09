@@ -69,3 +69,39 @@ fi
 
 echo "OK: :test ($test_line) -> :integrationTest ($integration_line) -> :componentTest ($component_line) -> :endToEndTest ($endtoend_line)"
 echo "Task order verification PASSED"
+
+echo ""
+echo "Verifying UnitTestsPlugin classpath wiring..."
+
+assert_present() {
+    sourceSet="$1"
+    classpathKind="$2"
+    classpath_output=$(../gradlew -q showClasspath -PsourceSet="$sourceSet" -PclasspathKind="$classpathKind")
+    if echo "$classpath_output" | grep -q "^guava-"; then
+        echo "OK: guava on ${sourceSet}.${classpathKind}Classpath"
+    else
+        echo "FAIL: guava missing from ${sourceSet}.${classpathKind}Classpath"
+        exit 1
+    fi
+}
+
+assert_absent() {
+    sourceSet="$1"
+    classpathKind="$2"
+    classpath_output=$(../gradlew -q showClasspath -PsourceSet="$sourceSet" -PclasspathKind="$classpathKind")
+    if echo "$classpath_output" | grep -q "^guava-"; then
+        echo "FAIL: guava leaked into ${sourceSet}.${classpathKind}Classpath"
+        exit 1
+    else
+        echo "OK: guava absent from ${sourceSet}.${classpathKind}Classpath"
+    fi
+}
+
+assert_present test compile
+assert_present test runtime
+
+for sourceSet in integrationTest componentTest endToEndTest; do
+    for classpathKind in compile runtime; do
+        assert_absent "$sourceSet" "$classpathKind"
+    done
+done

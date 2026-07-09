@@ -43,5 +43,9 @@ gradlePlugin {
             id = 'io.eventuate.plugins.gradle.testing.end-to-end-tests'
             implementationClass = 'io.eventuate.plugins.gradle.testing.EndToEndTestsPlugin'
         }
+        unitTestsPlugin {
+            id = 'io.eventuate.plugins.gradle.testing.unit-tests'
+            implementationClass = 'io.eventuate.plugins.gradle.testing.UnitTestsPlugin'
+        }
     }
 }

@@ -3,6 +3,7 @@ plugins {
     id 'io.eventuate.plugins.gradle.testing.integration-tests'
     id 'io.eventuate.plugins.gradle.testing.component-tests'
     id 'io.eventuate.plugins.gradle.testing.end-to-end-tests'
+    id 'io.eventuate.plugins.gradle.testing.unit-tests'
 }
 
 group = 'com.example'
@@ -15,8 +16,20 @@ repositories {
 dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    unitTestImplementation 'com.google.guava:guava:33.0.0-jre'
 }
 
 test {
     useJUnitPlatform()
+}
+
+tasks.register('showClasspath') {
+    doLast {
+        def sourceSetName = project.findProperty('sourceSet')
+        def classpathKind = project.findProperty('classpathKind')
+        def classpath = classpathKind == 'compile' ?
+                project.sourceSets[sourceSetName].compileClasspath :
+                project.sourceSets[sourceSetName].runtimeClasspath
+        classpath.files*.name.each { println it }
+    }
 }
