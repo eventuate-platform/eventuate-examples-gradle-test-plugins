@@ -101,16 +101,16 @@ Cover the second configuration (`unitTestRuntimeOnly`) and validate its runtime-
 
 Fulfil acceptance criterion A8: the Plugins table in `README.md` MUST list `io.eventuate.plugins.gradle.testing.unit-tests` with a one-line description, and the Usage example MUST show it applied.
 
-- [ ] **Task 3.1: `README.md` lists `UnitTestsPlugin` in the Plugins table and Usage example**
+- [x] **Task 3.1: `README.md` lists `UnitTestsPlugin` in the Plugins table and Usage example**
   - TaskType: INFRA
   - Entrypoint: `./test-plugins.sh`
   - Observable: `README.md` contains a Plugins-table row for `io.eventuate.plugins.gradle.testing.unit-tests` with the description `Configures unitTestImplementation and unitTestRuntimeOnly configurations that route to the test source set only (do not leak into integrationTest/componentTest/endToEndTest classpaths)`. The Usage code block in `README.md` includes `id 'io.eventuate.plugins.gradle.testing.unit-tests' version 'VERSION'`. `./test-plugins.sh` continues to exit 0.
   - Evidence: Grep `README.md` for the exact strings `io.eventuate.plugins.gradle.testing.unit-tests` (twice — once in the table row, once in the usage block) and for the description substring `route to the test source set only`. Run `./test-plugins.sh` after the README edit and confirm exit 0 (this catches accidental breakage of the plugin/harness from copy-paste errors elsewhere).
   - Steps:
-    - [ ] Extend the Plugins table in `README.md` with a fourth row for `io.eventuate.plugins.gradle.testing.unit-tests` and the one-line description above.
-    - [ ] Extend the Usage code block in `README.md` to include `id 'io.eventuate.plugins.gradle.testing.unit-tests' version 'VERSION'` as the fourth plugin id.
-    - [ ] Add a short subsection under Usage titled `Isolated unit-test dependencies` with a two-to-three-line example showing `unitTestImplementation` used for a Spring starter that must not leak into other test classpaths (mirror the example in `docs/ideas/active/UnitTestsPlugin/UnitTestsPlugin-spec.md:113`).
-    - [ ] Run `./test-plugins.sh` and confirm exit 0.
+    - [x] Extend the Plugins table in `README.md` with a fourth row for `io.eventuate.plugins.gradle.testing.unit-tests` and the one-line description above.
+    - [x] Extend the Usage code block in `README.md` to include `id 'io.eventuate.plugins.gradle.testing.unit-tests' version 'VERSION'` as the fourth plugin id.
+    - [x] Add a short subsection under Usage titled `Isolated unit-test dependencies` with a two-to-three-line example showing `unitTestImplementation` used for a Spring starter that must not leak into other test classpaths (mirror the example in `docs/ideas/active/UnitTestsPlugin/UnitTestsPlugin-spec.md:113`).
+    - [x] Run `./test-plugins.sh` and confirm exit 0.
 
 ---
 
@@ -132,3 +132,6 @@ Added test-scripts/test-unit-tests-plugin-audit.sh; audit passes; regression che
 
 ### 2026-07-09 19:03 - mark-task-complete
 Added unitTestRuntimeOnly commons-lang3:3.14.0 marker; test-plugins.sh now asserts routing to test.runtimeClasspath only; regression check verified.
+
+### 2026-07-09 19:05 - mark-task-complete
+README updated: fourth-plugin table row, usage-block id, and Isolated unit-test dependencies subsection; ./test-plugins.sh exit 0
