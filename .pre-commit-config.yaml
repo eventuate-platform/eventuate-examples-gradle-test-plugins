@@ -16,7 +16,7 @@ repos:
         pass_filenames: false
       - id: precommit-check
         name: Run precommit.sh checks
-        entry: ./test-plugins.sh
+        entry: ./test-scripts/test-plugins.sh
         language: script
         pass_filenames: false
         always_run: true

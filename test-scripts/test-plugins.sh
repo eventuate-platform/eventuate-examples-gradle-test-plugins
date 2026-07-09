@@ -2,7 +2,7 @@
 
 set -e
 
-cd "$(dirname "$0")/test-project"
+cd "$(dirname "$0")/../test-project"
 
 echo "Building test-project..."
 ../gradlew check

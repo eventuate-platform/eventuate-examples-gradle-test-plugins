@@ -7,6 +7,6 @@ workflows:
     jobs:
       - eventuate-gradle-build-and-test/build-and-test:
           name: build-and-deploy
-          script: ./test-plugins.sh && ./gradlew build publishEventuateArtifacts
+          script: ./test-scripts/test-plugins.sh && ./gradlew build publishEventuateArtifacts
           context:
             - publish
