@@ -70,16 +70,16 @@ Deliver Scenario 6.1 and Acceptance Criteria A5, A9, and A10 together as one use
     - [x] In `test-project/build.gradle`, add `id 'io.eventuate.plugins.gradle.testing.unit-tests'` to the `plugins { }` block (after the other three test-plugin ids) and add `unitTestImplementation 'com.google.guava:guava:33.0.0-jre'` to the `dependencies { }` block as the marker dep from Scenario 6.1.
     - [x] Run `./test-plugins.sh` and confirm exit 0 with the two `OK: guava on test.*` lines, all six `OK: guava absent ...` lines, and the pre-existing `Task order verification PASSED` line all present in stdout.
     - [x] Perform the leakage regression check inline: temporarily edit `UnitTestsPlugin.groovy` to add `configurations.unitTestImplementation.extendsFrom project.configurations.testImplementation`, run `./test-plugins.sh`, confirm it exits non-zero with `FAIL: guava leaked into integrationTest.compileClasspath` (or similar), then revert the edit and re-run to confirm exit 0. Do NOT commit the temporary edit.
-- [ ] **Task 1.2: `UnitTestsPlugin` produces no deprecation warnings and its source contains no forbidden constructs**
+- [x] **Task 1.2: `UnitTestsPlugin` produces no deprecation warnings and its source contains no forbidden constructs**
   - TaskType: INFRA
   - Entrypoint: `./test-scripts/test-unit-tests-plugin-audit.sh`
   - Observable: The audit script (created by this task) exits 0. It runs `./gradlew --warning-mode all check` in `test-project/`, greps its output for the substrings `deprecated` and `will be removed`, and prints `OK: no deprecation warnings` if none are found (else `FAIL` and `exit 1`). It also greps `src/main/groovy/io/eventuate/plugins/gradle/testing/UnitTestsPlugin.groovy` for `afterEvaluate`, `apply plugin: 'java'`, `plugins.apply('java')`, `Test)` (the `Test` task type), and `unitTestRuntimeOnly ` (an injected dependency line inside a `dependencies` block), and asserts NONE are present; prints `OK: no forbidden constructs in UnitTestsPlugin.groovy` on success (else `FAIL` and `exit 1`).
   - Evidence: `Run `./test-scripts/test-unit-tests-plugin-audit.sh`; assert exit 0 and both `OK:` lines present in stdout. Regression check: temporarily add `project.afterEvaluate { }` to `UnitTestsPlugin.groovy`, re-run the audit, confirm it fails with `FAIL: forbidden construct 'afterEvaluate' found`, then revert.`
   - Steps:
-    - [ ] Create `test-scripts/test-unit-tests-plugin-audit.sh` that (a) `cd`s to `test-project/`, runs `../gradlew --warning-mode all check`, captures stdout+stderr, and greps for `deprecated` / `will be removed`; (b) greps `src/main/groovy/io/eventuate/plugins/gradle/testing/UnitTestsPlugin.groovy` for the forbidden constructs listed above. Make it executable (`chmod +x`).
-    - [ ] Run `./test-scripts/test-unit-tests-plugin-audit.sh` and confirm exit 0.
-    - [ ] Perform the regression check: temporarily add `project.afterEvaluate { }` to `UnitTestsPlugin.groovy`, re-run the audit, confirm non-zero exit with `FAIL: forbidden construct 'afterEvaluate' found`, then revert and re-run to confirm exit 0. Do NOT commit the temporary edit.
-    - [ ] Append `./test-scripts/test-unit-tests-plugin-audit.sh` invocation to the tail of `test-plugins.sh` (after all classpath assertions) so CircleCI runs it as part of the existing `./test-plugins.sh && ./gradlew build publishEventuateArtifacts` chain from `.circleci/config.yml:10`. Re-run `./test-plugins.sh` and confirm exit 0.
+    - [x] Create `test-scripts/test-unit-tests-plugin-audit.sh` that (a) `cd`s to `test-project/`, runs `../gradlew --warning-mode all check`, captures stdout+stderr, and greps for `deprecated` / `will be removed`; (b) greps `src/main/groovy/io/eventuate/plugins/gradle/testing/UnitTestsPlugin.groovy` for the forbidden constructs listed above. Make it executable (`chmod +x`).
+    - [x] Run `./test-scripts/test-unit-tests-plugin-audit.sh` and confirm exit 0.
+    - [x] Perform the regression check: temporarily add `project.afterEvaluate { }` to `UnitTestsPlugin.groovy`, re-run the audit, confirm non-zero exit with `FAIL: forbidden construct 'afterEvaluate' found`, then revert and re-run to confirm exit 0. Do NOT commit the temporary edit.
+    - [x] Append `./test-scripts/test-unit-tests-plugin-audit.sh` invocation to the tail of `test-plugins.sh` (after all classpath assertions) so CircleCI runs it as part of the existing `./test-plugins.sh && ./gradlew build publishEventuateArtifacts` chain from `.circleci/config.yml:10`. Re-run `./test-plugins.sh` and confirm exit 0.
 ## Steel Thread 2: `unitTestRuntimeOnly` reaches `sourceSets.test.runtimeClasspath` only (not `compileClasspath`) and remains isolated
 
 Cover the second configuration (`unitTestRuntimeOnly`) and validate its runtime-only routing per section 4.2 of the spec. This proves the plugin's separation of implementation vs runtime deps behaves like Gradle's `testImplementation`/`testRuntimeOnly` split for the isolated bucket.
@@ -126,3 +126,6 @@ Audit thread absorbed as Task 2.2. Quality constraints (no deprecation warnings,
 
 ### 2026-07-09 17:26 - delete-thread
 Baseline is not a user goal — it produces no code change and no deliverable. Moved to the Context notes as a one-line precondition: 'Before starting, confirm ./test-plugins.sh exits 0 on master.'
+
+### 2026-07-09 19:00 - mark-task-complete
+Added test-scripts/test-unit-tests-plugin-audit.sh; audit passes; regression check verified; appended to test-plugins.sh

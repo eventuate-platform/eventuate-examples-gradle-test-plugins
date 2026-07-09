@@ -105,3 +105,7 @@ for sourceSet in integrationTest componentTest endToEndTest; do
         assert_absent "$sourceSet" "$classpathKind"
     done
 done
+
+echo ""
+echo "Verifying UnitTestsPlugin quality gates (no deprecations, no forbidden constructs)..."
+../test-scripts/test-unit-tests-plugin-audit.sh
