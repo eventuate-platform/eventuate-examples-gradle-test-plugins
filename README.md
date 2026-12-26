@@ -12,6 +12,7 @@ Gradle plugins for configuring integration, component, and end-to-end test sourc
 
 | Plugin ID | Description |
 |-----------|-------------|
+| `io.eventuate.plugins.gradle.testing.compile-all` | Defines `compileAll`, which compiles the main classes and all test classes |
 | `io.eventuate.plugins.gradle.testing.integration-tests` | Configures `integrationTest` source set and task |
 | `io.eventuate.plugins.gradle.testing.component-tests` | Configures `componentTest` source set and task |
 | `io.eventuate.plugins.gradle.testing.end-to-end-tests` | Configures `endToEndTest` source set and task |
@@ -28,6 +29,24 @@ plugins {
     id 'io.eventuate.plugins.gradle.testing.unit-tests' version 'VERSION'
 }
 ```
+
+### Compiling everything with `compileAll`
+
+The `integration-tests`, `component-tests` and `end-to-end-tests` plugins add their tests to a `compileAll` task, which also runs `testClasses`. They create the task if the project doesn't define one. If it does, they add to that task.
+
+Apply the `compile-all` plugin to give `compileAll` to projects that don't use those plugins. In a multi-project build, apply it to every subproject in the root `build.gradle`:
+
+```groovy
+plugins {
+    id 'io.eventuate.plugins.gradle.testing.compile-all' version 'VERSION' apply false
+}
+
+subprojects {
+    apply plugin: 'io.eventuate.plugins.gradle.testing.compile-all'
+}
+```
+
+`./gradlew compileAll` then runs the task in every subproject.
 
 ### Isolated unit-test dependencies
 

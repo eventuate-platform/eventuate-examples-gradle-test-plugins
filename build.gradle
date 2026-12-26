@@ -31,6 +31,10 @@ dependencies {
 
 gradlePlugin {
     plugins {
+        compileAllPlugin {
+            id = 'io.eventuate.plugins.gradle.testing.compile-all'
+            implementationClass = 'io.eventuate.plugins.gradle.testing.CompileAllPlugin'
+        }
         integrationTestsPlugin {
             id = 'io.eventuate.plugins.gradle.testing.integration-tests'
             implementationClass = 'io.eventuate.plugins.gradle.testing.IntegrationTestsPlugin'

@@ -20,6 +20,8 @@ class IntegrationTestsPlugin implements Plugin<Project> {
             }
         }
 
+        CompileAllPlugin.addToCompileAll(project, 'integrationTestClasses')
+
         project.configurations {
             integrationTestImplementation.extendsFrom testImplementation
             integrationTestRuntimeOnly.extendsFrom runtimeOnly

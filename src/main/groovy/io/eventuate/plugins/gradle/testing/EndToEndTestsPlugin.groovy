@@ -20,6 +20,8 @@ class EndToEndTestsPlugin implements Plugin<Project> {
             }
         }
 
+        CompileAllPlugin.addToCompileAll(project, 'endToEndTestClasses')
+
         project.configurations {
             endToEndTestImplementation.extendsFrom testImplementation
             endToEndTestRuntimeOnly.extendsFrom runtimeOnly

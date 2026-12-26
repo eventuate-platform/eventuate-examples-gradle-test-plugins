@@ -1,0 +1,4 @@
+plugins {
+    id 'java'
+    id 'io.eventuate.plugins.gradle.testing.compile-all'
+}

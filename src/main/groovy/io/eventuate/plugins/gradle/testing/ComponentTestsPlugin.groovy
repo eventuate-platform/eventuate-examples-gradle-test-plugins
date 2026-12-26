@@ -28,6 +28,8 @@ class ComponentTestsPlugin implements Plugin<Project> {
             }
         }
 
+        CompileAllPlugin.addToCompileAll(project, 'componentTestClasses')
+
         project.configurations {
             componentTestImplementation.extendsFrom testImplementation
             componentTestRuntimeOnly.extendsFrom runtimeOnly

@@ -71,6 +71,27 @@ echo "OK: :test ($test_line) -> :integrationTest ($integration_line) -> :compone
 echo "Task order verification PASSED"
 
 echo ""
+echo "Verifying compileAll..."
+
+assert_compile_all_runs() {
+    compileAllTask="$1"
+    shift
+    compile_all_output=$(../gradlew "$compileAllTask" --dry-run 2>&1) || { echo "$compile_all_output"; echo "FAIL: ${compileAllTask} could not be run"; exit 1; }
+    for classesTask in "$@"; do
+        if echo "$compile_all_output" | grep -q "^${classesTask} SKIPPED"; then
+            echo "OK: ${compileAllTask} runs ${classesTask}"
+        else
+            echo "FAIL: ${compileAllTask} does not run ${classesTask}"
+            exit 1
+        fi
+    done
+}
+
+assert_compile_all_runs :unit-tests-only:compileAll :unit-tests-only:testClasses
+assert_compile_all_runs :own-compile-all:compileAll :own-compile-all:testClasses :own-compile-all:integrationTestClasses :own-compile-all:componentTestClasses :own-compile-all:endToEndTestClasses
+assert_compile_all_runs :compileAll :testClasses :integrationTestClasses :componentTestClasses :endToEndTestClasses
+
+echo ""
 echo "Verifying UnitTestsPlugin classpath wiring..."
 
 assert_present() {
